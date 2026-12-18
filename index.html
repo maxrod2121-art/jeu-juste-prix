@@ -123,7 +123,8 @@ body.player .xlink{display:none}
         </div>
         <label for="aImg" style="margin-top:8px">Image (optionnel : lien web ou fichier)</label>
         <input type="text" id="aImg" placeholder="https://… (lien d'une photo)">
-        <input type="file" id="aFile" accept="image/*" style="margin-top:6px;font-size:13px">
+        <div class="row" style="margin-top:6px"><label for="aFile" class="btn yellow small" style="margin:0">🖼️ Choisir dans la galerie</label><span class="help" id="imgState" style="margin:0"></span></div>
+        <input type="file" id="aFile" accept="image/*" style="display:none">
         <div id="artList" style="margin-top:10px"></div>
       </div>
     </div>
@@ -280,7 +281,7 @@ $('addBtn').onclick = () => {
   if(!name || isNaN(price) || price < 0){ $('startErr').textContent = 'Entre un nom et un prix valide pour l\'article.'; return; }
   const img = $('aImg').value.trim();
   S.articles.push({ name, price: Math.round(price * 100) / 100, img: img || S.pendingImg || '' });
-  $('aName').value = ''; $('aPrice').value = ''; $('aImg').value = ''; $('aFile').value = ''; S.pendingImg = '';
+  $('aName').value = ''; $('aPrice').value = ''; $('aImg').value = ''; $('aFile').value = ''; S.pendingImg = ''; $('imgState').textContent = '';
   $('startErr').textContent = '';
   save(); renderSetup(); $('aName').focus();
 };
@@ -298,7 +299,7 @@ $('aFile').addEventListener('change', e => {
       c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
       S.pendingImg = c.toDataURL('image/jpeg', 0.85);
-      $('startErr').textContent = 'Image prête : elle sera ajoutée avec l\'article.';
+      $('imgState').textContent = '✅ Image prête (sera ajoutée avec l\'article)';
     };
     im.src = reader.result;
   };
