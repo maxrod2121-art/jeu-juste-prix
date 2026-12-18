@@ -266,7 +266,7 @@ function renderSetup(){
     ? (() => { const { k, amounts } = drinkRule(n); return `${n} joueurs → ${k} perdant(s) qui boivent [${amounts.join(', ')}] et ${k} gagnant(s) qui distribuent [${amounts.join(', ')}].`; })()
     : 'Il faut au moins 2 joueurs.';
   $('artList').innerHTML = S.articles.length
-    ? S.articles.map((a,i) => `<div class="item"><span>${a.img ? `<img src="${esc(a.img)}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-align:middle;border:2px solid var(--ink)"> ` : ''}${esc(a.name)} <span class="price">${fmt(a.price)}</span></span><button class="x" data-i="${i}" title="Supprimer">×</button></div>`).join('')
+    ? S.articles.map((a,i) => `<div class="item"><span>${a.img ? `<img src="${esc(a.img)}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-align:middle;border:2px solid var(--ink)"> ` : ''}${esc(a.name)}</span><button class="x" data-i="${i}" title="Supprimer">×</button></div>`).join('')
     : '<p class="help">Aucun article pour l\'instant.</p>';
   document.querySelectorAll('#artList .x').forEach(b => b.onclick = () => {
     S.articles.splice(+b.dataset.i, 1); save(); renderSetup();
