@@ -233,11 +233,32 @@ let S = { names: [], articles: [], used: [], current: null, round: 0, roster: []
 let party = null, hostCli = null;
 
 function save(){ localStorage.setItem(KEY, JSON.stringify({names: S.names, articles: S.articles})); }
+// Articles de départ (ajoutés une seule fois à chaque appareil)
+const DEFAULT_ARTICLES = [
+  { name: 'Canard de bain en plastique', price: 3.5 },
+  { name: 'Pot de Nutella 400 g', price: 4 },
+  { name: 'Pack de 12 rouleaux de papier toilette', price: 3 },
+  { name: 'Peluche Pikachu 20 cm', price: 17 },
+  { name: 'Mug « Keep calm and drink coffee »', price: 9 },
+  { name: 'Tapis de souris XXL', price: 20 },
+  { name: 'Lampe à lave', price: 25 },
+  { name: 'Lot de 50 ballons de baudruche', price: 6 },
+  { name: 'Pop It fidget', price: 4 },
+  { name: 'Bouteille en verre en forme de cœur (500 ml)', price: 3.33 }
+];
+
 function load(){
   try{
     const d = JSON.parse(localStorage.getItem(KEY) || '{}');
     if(Array.isArray(d.names)) S.names = d.names;
     if(Array.isArray(d.articles)) S.articles = d.articles;
+  }catch(e){}
+  try{
+    if(!localStorage.getItem('juste-prix-defaults-v1')){
+      DEFAULT_ARTICLES.forEach(a => { if(!S.articles.some(x => x.name === a.name)) S.articles.push({ ...a }); });
+      localStorage.setItem('juste-prix-defaults-v1', '1');
+      save();
+    }
   }catch(e){}
 }
 
