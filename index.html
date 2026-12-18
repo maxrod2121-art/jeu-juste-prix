@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#17543a">
+<title>Le Juste Prix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --felt:#1f6b45; --felt2:#17543a; --wood:#7a4a24; --wood2:#5a3418; --paper:#fbf3df; --ink:#2b1d12;
+  --red:#d6453d; --yellow:#f2b632; --blue:#3a7bd5; --green:#3ea85b; --pink:#e06aa6;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);min-height:100vh;
+  background:repeating-linear-gradient(90deg,#6b3f1e 0 40px,#734421 40px 80px);padding:18px}
+.table{max-width:1000px;margin:0 auto;border-radius:28px;padding:18px;
+  background:radial-gradient(ellipse at center,var(--felt) 0%,var(--felt2) 100%);
+  border:14px solid var(--wood);box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 12px 30px rgba(0,0,0,.5);outline:4px solid var(--wood2)}
+h1{font-family:'Lilita One',cursive;text-align:center;color:var(--yellow);font-size:clamp(28px,5vw,48px);margin:4px 0 2px;
+  text-shadow:3px 3px 0 var(--red),6px 6px 0 rgba(0,0,0,.3);letter-spacing:1px}
+.subtitle{text-align:center;color:#e9f5ee;margin:0 0 14px;font-weight:600}
+h2,h3{font-family:'Lilita One';margin:0 0 10px;font-weight:400}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:16px;box-shadow:0 6px 0 rgba(0,0,0,.35);
+  background-image:radial-gradient(rgba(122,74,36,.06) 1px,transparent 1px);background-size:6px 6px;margin-bottom:14px}
+.btn{font-family:'Lilita One';font-size:17px;border:3px solid var(--ink);border-radius:12px;padding:8px 14px;cursor:pointer;
+  background:#fff;box-shadow:0 4px 0 var(--ink);transition:.08s;color:var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.red{background:var(--red);color:#fff}.btn.yellow{background:var(--yellow)}.btn.blue{background:var(--blue);color:#fff}
+.btn.green{background:var(--green);color:#fff}.btn.small{font-size:14px;padding:4px 9px;box-shadow:0 3px 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.box{border:3px solid var(--ink);border-radius:14px;padding:12px;background:#fff}
+input[type=text],input[type=number],textarea{width:100%;font-family:inherit;font-size:16px;border:2px solid var(--ink);border-radius:8px;padding:7px}
+textarea{height:110px;resize:vertical}
+label{font-weight:800;font-size:14px;display:block;margin-bottom:4px}
+.help{font-size:13px;opacity:.8;margin:6px 0 0}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:2px dashed #c9b48e;font-weight:800}
+.item .price{color:var(--blue)}
+.x{border:2px solid var(--ink);border-radius:6px;background:var(--red);color:#fff;cursor:pointer;font-weight:800;width:26px;height:26px}
+.msg{background:#fff3c4;border:3px dashed var(--ink);border-radius:12px;padding:10px;text-align:center;font-weight:800;margin:10px 0}
+.err{background:#ffd9d6;border-color:var(--red);color:#7a1310}
+/* Carte de l'article */
+.card{max-width:340px;margin:8px auto 18px;border-radius:18px;border:4px solid var(--ink);background:linear-gradient(160deg,#dbe8ff,#fbf3df 60%);
+  padding:22px 14px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.35)}
+.card .emoji{font-size:64px;display:block}
+.card .name{font-family:'Lilita One';font-size:clamp(24px,4vw,34px);line-height:1.1;margin-top:6px;word-break:break-word}
+.card .tag{display:inline-block;margin-top:10px;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;border:2px solid var(--ink);background:#fff}
+.counter{text-align:center;color:#fff;font-weight:800;margin-bottom:4px}
+/* Saisie des guesses */
+.guesses{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.guess{display:flex;flex-direction:column;gap:4px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px}
+.guess .who{font-family:'Lilita One';font-size:18px}
+.guess input{font-size:18px;font-weight:800}
+.unit{font-weight:800;text-align:right;font-size:13px}
+/* Révélation */
+.real{font-family:'Lilita One';font-size:clamp(34px,6vw,56px);color:var(--ink);background:var(--yellow);border:4px solid var(--ink);
+  border-radius:16px;padding:4px 18px;box-shadow:0 6px 0 var(--ink);width:fit-content;margin:6px auto 14px;transform:rotate(-2deg)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:2px dashed #c9b48e;padding:7px 6px;text-align:left}
+th{font-family:'Lilita One';font-weight:400;font-size:16px}
+.rank{font-family:'Lilita One';font-size:18px;width:44px}
+.rowLose td.who{color:var(--red);font-weight:800}
+.rowWin td.who{color:var(--green);font-weight:800}
+.pill{display:inline-block;font-family:'Lilita One';font-size:16px;border:3px solid var(--ink);border-radius:99px;padding:2px 12px;color:#fff;box-shadow:0 3px 0 var(--ink)}
+.pill.lose{background:var(--red)}.pill.win{background:var(--green)}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.verdicts .box h3{font-size:19px}
+.verdicts .line{font-weight:800;padding:4px 0;border-bottom:1px dashed #c9b48e}
+.stamp{font-family:'Lilita One';font-size:28px;text-align:center;margin:12px auto 4px;padding:4px 16px;border:4px solid;border-radius:12px;
+  transform:rotate(-4deg);width:fit-content;background:rgba(255,255,255,.7)}
+.stamp.lose{color:var(--red);border-color:var(--red)}.stamp.win{color:var(--green);border-color:var(--green)}
+.center{text-align:center}
+.nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.xlink{text-align:right;margin:-6px -4px 2px}
+.xlink a{display:inline-block;font-family:'Lilita One';font-size:14px;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:99px;padding:3px 12px;box-shadow:0 3px 0 var(--ink);text-decoration:none;margin-left:6px}
+.xlink a:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+@media(max-width:640px){.table{padding:10px;border-width:8px}body{padding:8px}.verdicts{grid-template-columns:1fr}.panel{padding:10px}}
+</style>
+</head>
+<body>
+<div class="table">
+  <div class="xlink"><a href="https://maxrod2121-art.github.io/jeu-chope/">🍺 Jeu de la Chope →</a><a href="https://maxrod2121-art.github.io/jeu-quizz/">🧠 Quiz à la Con →</a></div>
+  <h1>💶 Le Juste Prix 💶</h1>
+  <p class="subtitle">Devine le prix, le plus proche distribue, le plus loin boit !</p>
+
+  <!-- ÉCRAN 1 : préparation -->
+  <section id="setup">
+    <div class="grid2">
+      <div class="panel" style="margin:0">
+        <h2>👥 Joueurs</h2>
+        <label for="names">Un prénom par ligne</label>
+        <textarea id="names" placeholder="Alice&#10;Bob&#10;Chloé&#10;Dylan&#10;Eva"></textarea>
+        <p class="help" id="rulesHint"></p>
+      </div>
+      <div class="panel" style="margin:0">
+        <h2>🛒 Articles</h2>
+        <label for="aName">Nom de l'article</label>
+        <input type="text" id="aName" placeholder="Ex : Un Kinder Bueno">
+        <div class="row" style="margin-top:8px">
+          <div style="flex:1"><label for="aPrice">Prix réel (€)</label><input type="number" id="aPrice" min="0" step="0.01" placeholder="1.99"></div>
+          <div style="align-self:flex-end"><button class="btn yellow" id="addBtn">＋ Ajouter</button></div>
+        </div>
+        <div id="artList" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="center" style="margin-top:6px">
+      <button class="btn green" id="startBtn" style="font-size:22px;padding:10px 26px">🎲 Lancer la partie</button>
+      <p class="help" id="startErr"></p>
+    </div>
+  </section>
+
+  <!-- ÉCRAN 2 : devinettes -->
+  <section id="round" class="hidden">
+    <div class="counter" id="counter"></div>
+    <div class="card">
+      <span class="emoji">🛍️</span>
+      <div class="name" id="artName"></div>
+      <span class="tag">Quel est son prix ?</span>
+    </div>
+    <div class="panel">
+      <h3>Les devinettes (en €)</h3>
+      <div class="guesses" id="guesses"></div>
+      <div class="center" style="margin-top:14px">
+        <button class="btn blue" id="revealBtn" style="font-size:20px">👀 Révéler le prix</button>
+        <p class="help" id="roundErr"></p>
+      </div>
+    </div>
+    <div class="nav"><button class="btn small" id="backSetup">⚙️ Modifier joueurs / articles</button></div>
+  </section>
+
+  <!-- ÉCRAN 3 : résultats -->
+  <section id="reveal" class="hidden">
+    <div class="counter" id="counter2"></div>
+    <div class="center"><div class="real" id="realPrice"></div><div class="help" style="color:#e9f5ee;font-weight:800" id="artName2"></div></div>
+    <div class="panel">
+      <table>
+        <thead><tr><th>#</th><th>Joueur</th><th>Proposition</th><th>Écart</th></tr></thead>
+        <tbody id="resBody"></tbody>
+      </table>
+    </div>
+    <div class="verdicts">
+      <div class="box" id="losers"></div>
+      <div class="box" id="winners"></div>
+    </div>
+    <div class="nav">
+      <button class="btn green" id="nextBtn" style="font-size:20px">➡️ Article suivant</button>
+      <button class="btn small" id="backSetup2">⚙️ Modifier joueurs / articles</button>
+    </div>
+  </section>
+
+  <!-- ÉCRAN 4 : fin -->
+  <section id="end" class="hidden">
+    <div class="panel center">
+      <h2>🏁 Fini !</h2>
+      <p>Tous les articles ont été devinés.</p>
+      <button class="btn yellow" id="restartBtn">🔁 Recommencer</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const KEY = 'juste-prix-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2}) + ' €';
+
+let S = { names: [], articles: [], used: [], current: null, guesses: [], round: 0 };
+
+function save(){
+  localStorage.setItem(KEY, JSON.stringify({names: S.names, articles: S.articles}));
+}
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if(Array.isArray(d.names)) S.names = d.names;
+    if(Array.isArray(d.articles)) S.articles = d.articles;
+  }catch(e){}
+}
+
+/* Règle des gorgées :
+   k = nombre de perdants (et de gagnants) ≈ 1/3 des joueurs (5→2, 10→3, 15→5).
+   k = 2 : le plus loin boit 2, le 2e plus loin boit 1 ; le plus proche distribue 2, le 2e 1.
+   sinon : chaque perdant boit k, chaque gagnant distribue k. */
+function drinkRule(n){
+  const k = Math.max(1, Math.round(n / 3));
+  const amounts = [];
+  for(let r = 0; r < k; r++) amounts.push(k === 2 ? (r === 0 ? 2 : 1) : k);
+  return { k, amounts };
+}
+
+function readNames(){
+  return $('names').value.split('\n').map(s => s.trim()).filter(Boolean);
+}
+
+function renderSetup(){
+  $('names').value = S.names.join('\n');
+  const n = readNames().length;
+  if(n >= 2){
+    const { k, amounts } = drinkRule(n);
+    $('rulesHint').textContent = `${n} joueurs → ${k} perdant(s) qui boivent [${amounts.join(', ')}] et ${k} gagnant(s) qui distribuent [${amounts.join(', ')}].`;
+  } else {
+    $('rulesHint').textContent = 'Il faut au moins 2 joueurs.';
+  }
+  $('artList').innerHTML = S.articles.length
+    ? S.articles.map((a,i) => `<div class="item"><span>${esc(a.name)} <span class="price">${fmt(a.price)}</span></span><button class="x" data-i="${i}" title="Supprimer">×</button></div>`).join('')
+    : '<p class="help">Aucun article pour l\'instant.</p>';
+  document.querySelectorAll('#artList .x').forEach(b => b.onclick = () => {
+    S.articles.splice(+b.dataset.i, 1); save(); renderSetup();
+  });
+}
+
+function show(id){
+  ['setup','round','reveal','end'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+}
+
+$('names').addEventListener('input', () => { S.names = readNames(); save(); renderSetup(); });
+
+$('addBtn').onclick = () => {
+  const name = $('aName').value.trim();
+  const price = parseFloat(String($('aPrice').value).replace(',', '.'));
+  if(!name || isNaN(price) || price < 0){ $('startErr').textContent = 'Entre un nom et un prix valide pour l\'article.'; return; }
+  S.articles.push({ name, price: Math.round(price * 100) / 100 });
+  $('aName').value = ''; $('aPrice').value = '';
+  $('startErr').textContent = '';
+  save(); renderSetup(); $('aName').focus();
+};
+$('aName').addEventListener('keydown', e => { if(e.key === 'Enter') $('aPrice').focus(); });
+$('aPrice').addEventListener('keydown', e => { if(e.key === 'Enter') $('addBtn').click(); });
+
+$('startBtn').onclick = () => {
+  S.names = readNames();
+  if(S.names.length < 2){ $('startErr').textContent = 'Il faut au moins 2 joueurs.'; return; }
+  if(S.articles.length < 1){ $('startErr').textContent = 'Ajoute au moins un article.'; return; }
+  save();
+  S.used = []; S.round = 0;
+  nextRound();
+};
+
+function nextRound(){
+  const remaining = S.articles.map((a,i) => i).filter(i => !S.used.includes(i));
+  if(remaining.length === 0){ show('end'); return; }
+  const idx = remaining[Math.floor(Math.random() * remaining.length)];
+  S.used.push(idx);
+  S.current = S.articles[idx];
+  S.round++;
+  S.guesses = [];
+  renderRound();
+  show('round');
+}
+
+function renderRound(){
+  $('counter').textContent = `Article ${S.round} · ${S.articles.length - S.used.length} restant(s) après celui-ci`;
+  $('artName').textContent = S.current.name;
+  $('guesses').innerHTML = S.names.map((p,i) =>
+    `<div class="guess"><span class="who">${esc(p)}</span><input type="number" inputmode="decimal" step="0.01" min="0" data-i="${i}" placeholder="Son prix"><span class="unit">€</span></div>`
+  ).join('');
+  $('roundErr').textContent = '';
+}
+
+$('revealBtn').onclick = () => {
+  const inputs = [...document.querySelectorAll('#guesses input')];
+  const vals = inputs.map(inp => parseFloat(String(inp.value).replace(',', '.')));
+  if(vals.some(v => isNaN(v) || v < 0)){ $('roundErr').textContent = 'Tout le monde doit proposer un prix.'; return; }
+  S.guesses = vals;
+  renderReveal();
+  show('reveal');
+};
+
+function renderReveal(){
+  const price = S.current.price;
+  const rows = S.names.map((name,i) => ({ name, guess: S.guesses[i], dist: Math.abs(S.guesses[i] - price) }))
+    .sort((a,b) => a.dist - b.dist);
+  const { k, amounts } = drinkRule(rows.length);
+
+  $('counter2').textContent = `Article ${S.round}`;
+  $('artName2').textContent = S.current.name;
+  $('realPrice').textContent = fmt(price);
+
+  $('resBody').innerHTML = rows.map((r,i) => {
+    const isWin = i < k, isLose = i >= rows.length - k;
+    const cls = isWin ? 'rowWin' : (isLose ? 'rowLose' : '');
+    return `<tr class="${cls}"><td class="rank">${i+1}</td><td class="who">${esc(r.name)}</td><td>${fmt(r.guess)}</td><td>${fmt(r.dist)}</td></tr>`;
+  }).join('');
+
+  // Gagnants : les k plus proches (du plus proche au moins proche)
+  const winners = rows.slice(0, k).map((r,i) => `<div class="line">${i+1}. ${esc(r.name)} : distribue <b>${amounts[i]}</b> gorgée(s)</div>`).join('');
+  // Perdants : les k plus loin (du plus loin au moins loin)
+  const losers = rows.slice(rows.length - k).reverse().map((r,i) => `<div class="line">${i+1}. ${esc(r.name)} : boit <b>${amounts[i]}</b> gorgée(s)</div>`).join('');
+
+  $('losers').innerHTML = `<div class="stamp lose">🍺 PERDANTS</div><h3 style="color:var(--red)">Ils boivent</h3>${losers}`;
+  $('winners').innerHTML = `<div class="stamp win">🎯 GAGNANTS</div><h3 style="color:var(--green)">Ils distribuent</h3>${winners}`;
+}
+
+$('nextBtn').onclick = () => nextRound();
+$('backSetup').onclick = () => { renderSetup(); show('setup'); };
+$('backSetup2').onclick = () => { renderSetup(); show('setup'); };
+$('restartBtn').onclick = () => { S.used = []; S.round = 0; renderSetup(); show('setup'); };
+
+load();
+renderSetup();
+</script>
+</body>
+</html>
