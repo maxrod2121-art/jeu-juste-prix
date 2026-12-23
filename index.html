@@ -619,25 +619,38 @@ window.addEventListener('beforeunload', () => { if(party) hostStop(true); });
 
 /* ---------- Liste d'articles partagée en direct (tout le monde peut modifier) ---------- */
 const ART_TOPIC = NS + 'articles';
-let artCli = null, artTs = 0;
+let artCli = null, artTs = 0, artGot = false, artPending = false;
+// Chaque modification est gardée en attente tant qu'elle n'a pas été publiée (hors ligne = pas perdue).
 function pubArticles(){
   artTs = Date.now();
+  artPending = true;
   save();
-  if(artCli && artCli.connected)
+  sendArticles();
+}
+function sendArticles(){
+  if(artCli && artCli.connected && artPending){
     artCli.publish(ART_TOPIC, JSON.stringify({ articles: S.articles, ts: artTs }), { retain: true, qos: 1 });
+    artPending = false;
+  }
 }
 function connectArticles(){
   if(typeof mqtt === 'undefined') return;
   artCli = mqtt.connect(BROKER, { clientId: 'a' + uid() + uid(), connectTimeout: 8000, reconnectPeriod: 3000 });
   artCli.on('connect', () => {
     artCli.subscribe(ART_TOPIC, { qos: 1 });
-    // personne n'a encore publié la liste : on publie celle de cet appareil
-    if(!artTs) setTimeout(() => { if(!artTs) pubArticles(); }, 2500);
+    // Aucune liste reçue après un délai (premier usage) : on publie celle de cet appareil.
+    // Ne se déclenche jamais si la liste partagée a déjà été reçue.
+    if(!artGot) setTimeout(() => { if(!artGot){ artGot = true; pubArticles(); } }, 4000);
+    else sendArticles();
   });
   artCli.on('message', (t, m) => {
     let d; try { d = JSON.parse(m.toString()); } catch(e) { return; }
-    if(!d || !Array.isArray(d.articles) || !(d.ts > artTs)) return;
-    artTs = d.ts; S.articles = d.articles; save(); renderSetup();
+    if(!d || !Array.isArray(d.articles) || typeof d.ts !== 'number') return;
+    artGot = true;
+    // Liste distante plus récente : elle gagne et la modification locale en attente est remplacée.
+    if(d.ts > artTs){ artTs = d.ts; S.articles = d.articles; artPending = false; save(); renderSetup(); }
+    // Sinon, la modification locale (plus récente) est renvoyée à la liste partagée.
+    else sendArticles();
   });
 }
 
