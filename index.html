@@ -124,7 +124,7 @@ body.player .xlink{display:none}
         <label for="aImg" style="margin-top:8px">Image (optionnel : lien web ou fichier)</label>
         <input type="text" id="aImg" placeholder="https://… (lien d'une photo)">
         <div class="row" style="margin-top:6px"><label for="aFile" class="btn yellow small" style="margin:0">🖼️ Choisir dans la galerie</label><span class="help" id="imgState" style="margin:0"></span></div>
-        <input type="file" id="aFile" accept="image/*" style="display:none">
+        <input type="file" id="aFile" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
         <div id="artList" style="margin-top:10px"></div>
       </div>
     </div>
@@ -311,9 +311,12 @@ $('addBtn').onclick = () => {
 $('aFile').addEventListener('change', e => {
   const f = e.target.files[0];
   if(!f) return;
+  $('imgState').textContent = '⏳ Chargement de l\'image…';
   const reader = new FileReader();
+  reader.onerror = () => { $('imgState').textContent = '❌ Impossible de lire ce fichier.'; };
   reader.onload = () => {
     const im = new Image();
+    im.onerror = () => { $('imgState').textContent = '❌ Format non pris en charge : choisis une photo JPG ou PNG.'; };
     im.onload = () => {
       const max = 400, r = Math.min(1, max / Math.max(im.width, im.height));
       const c = document.createElement('canvas');
