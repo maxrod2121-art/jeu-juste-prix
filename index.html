@@ -290,7 +290,7 @@ function renderSetup(){
     ? S.articles.map((a,i) => `<div class="item"><span>${a.img ? `<img src="${esc(a.img)}" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-align:middle;border:2px solid var(--ink)"> ` : ''}${esc(a.name)}</span><button class="x" data-i="${i}" title="Supprimer">×</button></div>`).join('')
     : '<p class="help">Aucun article pour l\'instant.</p>';
   document.querySelectorAll('#artList .x').forEach(b => b.onclick = () => {
-    S.articles.splice(+b.dataset.i, 1); save(); renderSetup();
+    S.articles.splice(+b.dataset.i, 1); pubArticles(); renderSetup();
   });
 }
 
@@ -304,7 +304,7 @@ $('addBtn').onclick = () => {
   S.articles.push({ name, price: Math.round(price * 100) / 100, img: img || S.pendingImg || '' });
   $('aName').value = ''; $('aPrice').value = ''; $('aImg').value = ''; $('aFile').value = ''; S.pendingImg = ''; $('imgState').textContent = '';
   $('startErr').textContent = '';
-  save(); renderSetup(); $('aName').focus();
+  pubArticles(); renderSetup(); $('aName').focus();
 };
 
 // Fichier image : réduit (400 px max) pour rester léger dans le navigateur
@@ -318,11 +318,11 @@ $('aFile').addEventListener('change', e => {
     const im = new Image();
     im.onerror = () => { $('imgState').textContent = '❌ Format non pris en charge : choisis une photo JPG ou PNG.'; };
     im.onload = () => {
-      const max = 400, r = Math.min(1, max / Math.max(im.width, im.height));
+      const max = 240, r = Math.min(1, max / Math.max(im.width, im.height));
       const c = document.createElement('canvas');
       c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-      S.pendingImg = c.toDataURL('image/jpeg', 0.85);
+      S.pendingImg = c.toDataURL('image/jpeg', 0.7);
       $('imgState').textContent = '✅ Image prête (sera ajoutée avec l\'article)';
     };
     im.src = reader.result;
@@ -617,9 +617,34 @@ function renderPlayer(){
 }
 window.addEventListener('beforeunload', () => { if(party) hostStop(true); });
 
+/* ---------- Liste d'articles partagée en direct (tout le monde peut modifier) ---------- */
+const ART_TOPIC = NS + 'articles';
+let artCli = null, artTs = 0;
+function pubArticles(){
+  artTs = Date.now();
+  save();
+  if(artCli && artCli.connected)
+    artCli.publish(ART_TOPIC, JSON.stringify({ articles: S.articles, ts: artTs }), { retain: true, qos: 1 });
+}
+function connectArticles(){
+  if(typeof mqtt === 'undefined') return;
+  artCli = mqtt.connect(BROKER, { clientId: 'a' + uid() + uid(), connectTimeout: 8000, reconnectPeriod: 3000 });
+  artCli.on('connect', () => {
+    artCli.subscribe(ART_TOPIC, { qos: 1 });
+    // personne n'a encore publié la liste : on publie celle de cet appareil
+    if(!artTs) setTimeout(() => { if(!artTs) pubArticles(); }, 2500);
+  });
+  artCli.on('message', (t, m) => {
+    let d; try { d = JSON.parse(m.toString()); } catch(e) { return; }
+    if(!d || !Array.isArray(d.articles) || !(d.ts > artTs)) return;
+    artTs = d.ts; S.articles = d.articles; save(); renderSetup();
+  });
+}
+
 load();
 renderSetup();
 showScreen('setup');
+connectArticles();
 </script>
 </body>
 </html>
